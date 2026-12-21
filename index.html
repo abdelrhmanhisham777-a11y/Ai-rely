@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Relay — GitHub Pages</title>
+  <script src="[https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js](https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js)"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --panel: #020617;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #059669;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 4px; }
+    input, textarea, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    input, textarea, select { background: var(--panel); color: var(--text); }
+    textarea { resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    .check { display: inline-flex; align-items: center; gap: 6px; width: auto; cursor: pointer; font-size: 0.9rem; }
+    .check input { width: auto; margin: 0; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button.secondary { background: #334155; }
+    button.ok { background: var(--ok); }
+    button.warn { background: var(--warn); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .plan-list { display: grid; gap: 8px; margin-top: 12px; }
+    .file-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .file-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 0.9rem; color: #93c5fd; }
+    pre {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 320px;
+      overflow: auto;
+      font-size: 0.85rem;
+    }
+    .logs {
+      margin-top: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 200px;
+      overflow: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .notice {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>أداة ترحيل الطلبات وتقسيم الملفات (GitHub Pages)</h1>
+    <div class="sub">تدوير تلقائي بين Gemini وGroq وOpenRouter + خطة ملفات + إكمال ذكي للكود + تصدير ZIP</div>
+
+    <div class="grid">
+      <div>
+        <label>GEMINI_API_KEY</label>
+        <input id="gemKey" type="password" placeholder="AIza..." />
+        <input id="gemModel" type="text" value="gemini-2.5-flash" style="margin-top:6px" />
+      </div>
+      <div>
+        <label>GROQ_API_KEY</label>
+        <input id="groqKey" type="password" placeholder="gsk_..." />
+        <input id="groqModel" type="text" value="llama-3.3-70b-versatile" style="margin-top:6px" />
+      </div>
+      <div>
+        <label>OPENROUTER_API_KEY</label>
+        <input id="orKey" type="password" placeholder="sk-or-..." />
+        <input id="orModel" type="text" value="meta-llama/llama-3.3-70b-instruct:free" style="margin-top:6px" />
+      </div>
+    </div>
+
+    <div class="row">
+      <label class="check"><input id="saveKeys" type="checkbox" /> حفظ المفاتيح محليًا في المتصفح</label>
+      <label class="check"><input id="usePlan" type="checkbox" checked /> تقسيم الطلب إلى خطة ملفات</label>
+      <label class="check"><input id="verifyCode" type="checkbox" checked /> التحقق من إغلاق الكود والأقواس</label>
+      <label class="check">أقصى ملفات: <input id="maxFiles" type="number" value="6" min="1" max="15" style="width:72px" /></label>
+      <label class="check">جولات/ملف: <input id="maxRounds" type="number" value="5" min="1" max="10" style="width:72px" /></label>
+    </div>
+
+    <label for="prompt">اكتب طلبك الضخم</label>
+    <textarea id="prompt" rows="5" placeholder="مثال: ابنِ تطبيق مهام كامل بـ HTML/CSS/JS مع شرح واستخدام..."></textarea>
+
+    <div class="btn-grid">
+      <button id="runBtn">بدء التنفيذ</button>
+      <button id="stopBtn" class="warn" disabled>إيقاف</button>
+      <button id="dlMdBtn" class="ok" disabled>تحميل الكل (.md)</button>
+      <button id="dlZipBtn" class="ok" disabled>تحميل المشروع (.zip)</button>
+      <button id="clearKeysBtn" class="secondary">مسح المفاتيح المحفوظة</button>
+    </div>
+
+    <div class="status" id="status">جاهز.</div>
+    <div class="plan-list" id="filesView"></div>
+    <div class="logs" id="logsView">السجل سيظهر هنا...</div>
+
+    <div class="notice">
+      <strong>تنبيه أمني وتقني:</strong> المفاتيح تُرسل مباشرة من متصفحك إلى واجهات المزودين (لا يوجد خادم وسيط). قد يمنع بعض المزودين الطلبات المباشرة من المتصفح بسبب CORS، وفي هذه الحالة يُنصح بتفعيل حفظ المفاتيح فقط على جهازك الشخصي.
+    </div>
+  </div>
+
+<script>
+const DONE_TOKEN = "[DONE]";
+const STORAGE_KEY = "ai_relay_gh_pages_v1";
+
+const el = (id) => document.getElementById(id);
+let stopRequested = false;
+let filesOutput = {};
+
+function logLine(msg) {
+  const box = el("logsView");
+  const time = new Date().toLocaleTimeString("ar-EG");
+  box.textContent += `[${time}] ${msg}\n`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(msg) {
+  el("status").textContent = msg;
+}
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.saveKeys) {
+      el("saveKeys").checked = true;
+      el("gemKey").value = d.gemKey || "";
+      el("groqKey").value = d.groqKey || "";
+      el("orKey").value = d.orKey || "";
+    }
+    if (d.gemModel) el("gemModel").value = d.gemModel;
+    if (d.groqModel) el("groqModel").value = d.groqModel;
+    if (d.orModel) el("orModel").value = d.orModel;
+  } catch (_) {}
+}
+
+function persistSettings() {
+  const saveKeys = el("saveKeys").checked;
+  const payload = {
+    saveKeys,
+    gemKey: saveKeys ? el("gemKey").value.trim() : "",
+    groqKey: saveKeys ? el("groqKey").value.trim() : "",
+    orKey: saveKeys ? el("orKey").value.trim() : "",
+    gemModel: el("gemModel").value.trim(),
+    groqModel: el("groqModel").value.trim(),
+    orModel: el("orModel").value.trim(),
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function isQuotaError(status, text) {
+  if ([402, 429, 503].includes(status)) return true;
+  return /rate limit|quota|resource_exhausted|insufficient_quota|exceeded|limit reached/i.test(text);
+}
+
+async function callGemini(provider, systemMsg, userMsg) {
+  const model = provider.model || "gemini-2.5-flash";
+  const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(provider.key)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: systemMsg }] },
+      contents: [{ role: "user", parts: [{ text: userMsg }] }],
+      generationConfig: { temperature: 0.35, maxOutputTokens: 2048 }
+    })
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    return { ok: false, quota: isQuotaError(res.status, body), err: `${provider.name} [${res.status}]: ${body.slice(0, 200)}` };
+  }
+  const data = JSON.parse(body);
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  return { ok: true, text };
+}
+
+async function callOpenAI(provider, systemMsg, userMsg) {
+  const res = await fetch(provider.url, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${provider.key}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: provider.model,
+      temperature: 0.35,
+      max_tokens: 2048,
+      messages: [
+        { role: "system", content: systemMsg },
+        { role: "user", content: userMsg }
+      ]
+    })
+  });
+  const body = await res.text();
+  if (!res.ok) {
+    return { ok: false, quota: isQuotaError(res.status, body), err: `${provider.name} [${res.status}]: ${body.slice(0, 200)}` };
+  }
+  const data = JSON.parse(body);
+  const text = data.choices?.[0]?.message?.content || "";
+  return { ok: true, text };
+}
+
+async function callProvider(provider, systemMsg, userMsg) {
+  try {
+    if (provider.kind === "gemini") return await callGemini(provider, systemMsg, userMsg);
+    return await callOpenAI(provider, systemMsg, userMsg);
+  } catch (err) {
+    return { ok: false, quota: false, err: `${provider.name}: خطأ شبكة/CORS (${err.message})` };
+  }
+}
+
+function inspectCodeState(text) {
+  const fences = [...text.matchAll(/```([a-zA-Z0-9_-]*)/g)];
+  const openFenceLang = fences.length % 2 === 1 ? (fences[fences.length - 1][1] || "text") : null;
+  let unbalancedBraces = false;
+  if (openFenceLang) {
+    const lastBlock = text.slice(fences[fences.length - 1].index);
+    unbalancedBraces =
+      (lastBlock.match(/\{/g) || []).length > (lastBlock.match(/\}/g) || []).length ||
+      (lastBlock.match(/\(/g) || []).length > (lastBlock.match(/\)/g) || []).length ||
+      (lastBlock.match(/\[/g) || []).length > (lastBlock.match(/\]/g) || []).length;
+  }
+  return { openFenceLang, unbalancedBraces };
+}
+
+function mergeContinuation(accumulated, newPart, openFenceLang) {
+  let part = newPart.replaceAll(DONE_TOKEN, "").trim();
+  if (!part) return accumulated;
+  if (!accumulated) return part;
+  if (openFenceLang) {
+    part = part.replace(/^```[a-zA-Z0-9_-]*\s*\n?/, "");
+    let base = accumulated.trimEnd();
+    if (base.endsWith("```")) base = base.slice(0, -3).trimEnd();
+    return `${base}\n${part}`;
+  }
+  return `${accumulated}\n\n${part}`;
+}
+
+function parsePlan(raw, maxFiles) {
+  const cleaned = raw.replace(/^```(?:json)?\s*|\s*```$/gim, "").trim();
+  const match = cleaned.match(/\[[\s\S]*\]/);
+  if (!match) return [];
+  try {
+    const arr = JSON.parse(match[0]);
+    const out = [];
+    const seen = new Set();
+    for (const item of arr) {
+      if (!item || typeof item !== "object") continue;
+      const path = String(item.path || "").trim().replace(/^\/+/, "").replace(/\.\./g, "");
+      const purpose = String(item.purpose || "تنفيذ جزء المشروع").trim();
+      if (!path || seen.has(path)) continue;
+      seen.add(path);
+      out.push({ path, purpose });
+      if (out.length >= maxFiles) break;
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
+}
+
+function renderFiles() {
+  const container = el("filesView");
+  container.innerHTML = "";
+  for (const [path, content] of Object.entries(filesOutput)) {
+    const card = document.createElement("div");
+    card.className = "file-card";
+    const head = document.createElement("div");
+    head.className = "file-head";
+    head.innerHTML = `<span>${path}</span><span>${content.length} حرف</span>`;
+    const pre = document.createElement("pre");
+    pre.textContent = content;
+    card.append(head, pre);
+    container.appendChild(card);
+  }
+  const hasFiles = Object.keys(filesOutput).length > 0;
+  el("dlMdBtn").disabled = !hasFiles;
+  el("dlZipBtn").disabled = !hasFiles || typeof JSZip === "undefined";
+}
+
+async function generatePlan(prompt, providers, dead, maxFiles) {
+  const sys = `أنت مهندس برمجيات. قسّم الطلب إلى خطة ملفات JSON فقط: [{"path":"src/app.py","purpose":"وصف"}] بحد أقصى ${maxFiles} ملفات.`;
+  for (const p of providers) {
+    if (dead.has(p.name)) continue;
+    const r = await callProvider(p, sys, prompt);
+    if (r.ok) {
+      const plan = parsePlan(r.text, maxFiles);
+      if (plan.length) {
+        logLine(`خطة الملفات (${plan.length}) عبر ${p.name}`);
+        return plan;
+      }
+    } else {
+      logLine(`تحذير التخطيط: ${r.err}`);
+      if (r.quota) dead.add(p.name);
+    }
+  }
+  logLine("استخدام ملف احتياطي واحد: solution.md");
+  return [{ path: "solution.md", purpose: "تنفيذ الطلب الكامل" }];
+}
+
+el("runBtn").onclick = async () => {
+  const prompt = el("prompt").value.trim();
+  if (!prompt) return alert("اكتب طلبك أولًا.");
+
+  const providers = [
+    { name: "gemini", kind: "gemini", model: el("gemModel").value.trim(), key: el("gemKey").value.trim() },
+    { name: "groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", model: el("groqModel").value.trim(), key: el("groqKey").value.trim() },
+    { name: "openrouter", kind: "openai", url: "https://openrouter.ai/api/v1/chat/completions", model: el("orModel").value.trim(), key: el("orKey").value.trim() }
+  ].filter(p => p.key);
+
+  if (!providers.length) return alert("أدخل مفتاح API واحدًا على الأقل.");
+
+  persistSettings();
+  stopRequested = false;
+  filesOutput = {};
+  el("logsView").textContent = "";
+  renderFiles();
+
+  el("runBtn").disabled = true;
+  el("stopBtn").disabled = false;
+
+  const dead = new Set();
+  const retries = {};
+  let pIdx = 0;
+
+  const maxFiles = Math.max(1, Math.min(15, Number(el("maxFiles").value) || 6));
+  const maxRounds = Math.max(1, Math.min(10, Number(el("maxRounds").value) || 5));
+  const verifyCode = el("verifyCode").checked;
+
+  let plan = [{ path: "solution.md", purpose: "تنفيذ الطلب الكامل" }];
+  if (el("usePlan").checked) {
+    setStatus("جاري توليد خطة الملفات...");
+    plan = await generatePlan(prompt, providers, dead, maxFiles);
+  }
+
+  for (let i = 0; i < plan.length; i++) {
+    if (stopRequested || dead.size >= providers.length) break;
+    const spec = plan[i];
+    let acc = "";
+    const prevFiles = Object.keys(filesOutput).join(", ") || "لا يوجد";
+
+    for (let rnd = 1; rnd <= maxRounds; rnd++) {
+      if (stopRequested || dead.size >= providers.length) break;
+      const state = inspectCodeState(acc);
+      const sys = `أنت مهندس برمجيات. اكتب محتوى الملف المطلوب فقط. أكمل من نقطة التوقف دون تكرار، وأغلق كتل الكود \`\`\`. اكتب ${DONE_TOKEN} عند اكتمال الملف.`;
+      const userMsg = !acc
+        ? `المشروع:\n${prompt}\n\nالملف: ${spec.path}\nالغرض: ${spec.purpose}\nملفات سابقة: ${prevFiles}`
+        : `الملف: ${spec.path} (${spec.purpose})\nكتلة مفتوحة: ${state.openFenceLang || "لا"} | أقواس غير متوازنة: ${state.unbalancedBraces ? "نعم" : "لا"}\n\nآخر جزء:\n${acc.slice(-3500)}\n\nأكمل الملف.`;
+
+      let roundOk = false;
+      let lastText = "";
+
+      for (let a = 0; a < providers.length; a++) {
+        const p = providers[pIdx++ % providers.length];
+        if (dead.has(p.name)) continue;
+        setStatus(`ملف ${i + 1}/${plan.length}: ${spec.path} — جولة ${rnd}/${maxRounds} عبر ${p.name}`);
+        const r = await callProvider(p, sys, userMsg);
+        if (r.ok) {
+          roundOk = true;
+          lastText = r.text;
+          acc = mergeContinuation(acc, r.text, state.openFenceLang);
+          filesOutput[spec.path] = acc;
+          renderFiles();
+          logLine(`[${spec.path}] جولة ${rnd} نجحت عبر ${p.name}`);
+          break;
+        }
+        logLine(`[${spec.path}] تحذير: ${r.err}`);
+        if (r.quota) {
+          dead.add(p.name);
+        } else {
+          retries[p.name] = (retries[p.name] || 0) + 1;
+          if (retries[p.name] >= 2) dead.add(p.name);
+        }
+        await new Promise(r => setTimeout(r, 1200));
+      }
+
+      if (!roundOk) break;
+      const post = inspectCodeState(acc);
+      const incomplete = verifyCode && (post.openFenceLang !== null || post.unbalancedBraces);
+      if (lastText.includes(DONE_TOKEN) && !incomplete) break;
+    }
+  }
+
+  el("runBtn").disabled = false;
+  el("stopBtn").disabled = true;
+  setStatus(stopRequested ? "تم إيقاف التنفيذ." : "انتهى التنفيذ.");
+};
+
+el("stopBtn").onclick = () => { stopRequested = true; };
+
+el("dlMdBtn").onclick = () => {
+  const md = Object.entries(filesOutput).map(([k, v]) => `# \`${k}\`\n\n${v}`).join("\n\n");
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai_relay_output.md";
+  a.click();
+};
+
+el("dlZipBtn").onclick = async () => {
+  const zip = new JSZip();
+  for (const [path, content] of Object.entries(filesOutput)) {
+    zip.file(path, content);
+  }
+  const blob = await zip.generateAsync({ type: "blob" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai_relay_project.zip";
+  a.click();
+};
+
+el("clearKeysBtn").onclick = () => {
+  localStorage.removeItem(STORAGE_KEY);
+  el("gemKey").value = el("groqKey").value = el("orKey").value = "";
+  el("saveKeys").checked = false;
+  setStatus("تم مسح المفاتيح المحفوظة.");
+};
+
+loadSaved();
+</script>
+</body>
+</html>
