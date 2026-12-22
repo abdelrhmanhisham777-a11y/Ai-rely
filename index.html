@@ -3,152 +3,57 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Relay — Multi-Format</title>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <title>AI Relay</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 14px;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #0b1120;
       color: #e2e8f0;
-      line-height: 1.6;
+      line-height: 1.55;
     }
     .app {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
       background: #111827;
       border: 1px solid #334155;
       border-radius: 14px;
       padding: 16px;
     }
-    h1 { margin: 0 0 4px; font-size: 1.25rem; }
-    .sub { color: #94a3b8; font-size: 0.88rem; margin-bottom: 14px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
     label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 4px; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #020617;
-      color: #f8fafc;
-      font-family: inherit;
-      font-size: 0.92rem;
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #334155; background: #020617; color: #f8fafc; font-family: inherit;
     }
-    .checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin: 10px 0 12px;
-      font-size: 0.88rem;
-    }
-    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
-    .checks input[type="checkbox"] { width: auto; }
-    .checks input[type="number"] { width: 74px; padding: 6px 8px; }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; font-size: 0.88rem; }
+    .row label { display: inline-flex; gap: 6px; margin: 0; cursor: pointer; }
+    .row input[type="checkbox"] { width: auto; }
+    .row input[type="number"] { width: 72px; padding: 6px 8px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     button {
-      appearance: none;
-      border: 0;
-      border-radius: 9px;
-      padding: 11px 14px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      flex: 1 1 140px;
+      border: 0; border-radius: 9px; padding: 11px 14px; font-weight: 700; color: #fff;
+      cursor: pointer; flex: 1 1 130px; font-family: inherit;
     }
     #runBtn { background: #2563eb; }
     #stopBtn { background: #d97706; }
-    #exportBtn, #mdBtn, #zipBtn { background: #059669; }
+    #pdfBtn, #mdBtn, #txtBtn { background: #059669; }
     #clearBtn { background: #475569; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .box {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 0.88rem;
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; font-size: 0.88rem;
     }
-    .logs {
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 240px;
-      overflow: auto;
-      color: #cbd5e1;
-      font-size: 0.82rem;
-    }
-    .file {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .file-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .file-title { font-weight: 700; color: #93c5fd; }
-    .mini-btn {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 7px;
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      flex: 0 0 auto;
-    }
-    .doc-preview {
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 8px;
-      padding: 16px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 400px;
-      overflow: auto;
-      font-size: 0.95rem;
-    }
-    pre {
-      margin: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 0.82rem;
-      max-height: 340px;
-      overflow: auto;
-    }
-    .html-frame {
-      width: 100%;
-      height: 260px;
-      background: #fff;
-      border: 0;
-      border-radius: 8px;
-    }
+    .logs { white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; font-size: 0.82rem; }
+    .preview { background: #fff; color: #0f172a; border-radius: 8px; padding: 14px; white-space: pre-wrap; margin-top: 10px; display: none; }
   </style>
 </head>
 <body>
   <main class="app">
-    <h1>أداة ترحيل الطلبات وتصدير الملفات متعددة الصيغ</h1>
-    <div class="sub">Gemini + Groq + OpenRouter — تصدير PDF (طباعة/حفظ) وMD وTXT وHTML وJSON وCSV وZIP</div>
+    <h1 style="margin:0 0 4px;font-size:1.25rem">أداة ترحيل الطلبات وتصدير الصيغ</h1>
+    <div style="color:#94a3b8;font-size:0.88rem;margin-bottom:14px">Gemini + Groq + OpenRouter — PDF (طباعة/حفظ) وMD وTXT</div>
 
     <div class="grid">
       <div>
@@ -170,408 +75,214 @@
 
     <div class="grid">
       <div>
-        <label for="outputFormat">صيغة الملف المطلوبة</label>
-        <select id="outputFormat">
-          <option value="pdf">مستند PDF (حفظ كـ PDF)</option>
-          <option value="md">ماركداون (.md)</option>
+        <label for="fmt">الصيغة المطلوبة</label>
+        <select id="fmt">
+          <option value="pdf">PDF (حفظ كـ PDF)</option>
+          <option value="md">Markdown (.md)</option>
           <option value="txt">نص عادي (.txt)</option>
-          <option value="html">صفحة ويب (.html)</option>
-          <option value="json">بيانات منظمة (.json)</option>
-          <option value="csv">جدول بيانات (.csv)</option>
-          <option value="svg">رسم متجهي (.svg)</option>
-          <option value="xml">ملف XML (.xml)</option>
-          <option value="py">كود Python (.py)</option>
-          <option value="js">كود JavaScript (.js)</option>
-          <option value="css">تنسيق CSS (.css)</option>
-          <option value="auto">تلقائي حسب الخطة</option>
+          <option value="html">HTML (.html)</option>
+          <option value="json">JSON (.json)</option>
+          <option value="csv">CSV (.csv)</option>
         </select>
       </div>
       <div>
-        <label for="baseName">اسم الملف الأساسي</label>
-        <input id="baseName" type="text" value="report" placeholder="مثال: تقرير_المشروع" />
+        <label for="fname">اسم الملف</label>
+        <input id="fname" type="text" value="result" />
       </div>
     </div>
 
-    <div class="checks">
+    <div class="row">
       <label><input id="saveKeys" type="checkbox" /> حفظ المفاتيح محليًا</label>
-      <label><input id="usePlan" type="checkbox" /> تقسيم إلى خطة ملفات</label>
-      <label><input id="stripFences" type="checkbox" checked /> إزالة أقواس الكود للمستندات</label>
-      <label>أقصى ملفات <input id="maxFiles" type="number" min="1" max="12" value="3" /></label>
-      <label>جولات/ملف <input id="maxRounds" type="number" min="1" max="8" value="4" /></label>
+      <label>جولات <input id="rounds" type="number" min="1" max="6" value="2" /></label>
     </div>
 
-    <label for="prompt">اكتب طلبك</label>
-    <textarea id="prompt" rows="4" placeholder="مثال: اكتب تقريرًا مفصلًا عن الذكاء الاصطناعي في التعليم مع عناوين ونقاط"></textarea>
+    <label for="prompt">الطلب</label>
+    <textarea id="prompt" rows="4" placeholder="اكتب طلبك هنا..."></textarea>
 
-    <div class="actions">
+    <div class="btns">
       <button id="runBtn" type="button">بدء التنفيذ</button>
       <button id="stopBtn" type="button" disabled>إيقاف</button>
-      <button id="exportBtn" type="button" disabled>تصدير بالصيغة المختارة</button>
+      <button id="pdfBtn" type="button" disabled>تصدير PDF</button>
       <button id="mdBtn" type="button" disabled>تحميل .md</button>
-      <button id="zipBtn" type="button" disabled>تحميل .zip</button>
+      <button id="txtBtn" type="button" disabled>تحميل بالصيغة</button>
       <button id="clearBtn" type="button">مسح المفاتيح</button>
     </div>
 
     <div class="box" id="status">جاهز.</div>
-    <div id="files"></div>
-    <div class="box logs" id="logs">السجل سيظهر هنا...</div>
+    <div class="preview" id="preview"></div>
+    <div class="box logs" id="logs"></div>
   </main>
 
-<script>
-(function () {
-  const STORAGE_KEY = "ai_relay_v5";
-  const DONE_TOKEN = "[DONE]";
-  const $ = (id) => document.getElementById(id);
+  <script>
+    (function () {
+      const KEY_STORE = "ai_relay_v6";
+      const $ = (id) => document.getElementById(id);
+      let stopFlag = false;
+      let lastText = "";
 
-  let stopFlag = false;
-  let outputFiles = {};
+      function log(m) {
+        const el = $("logs");
+        el.textContent += `[${new Date().toLocaleTimeString("ar-EG")}] ${m}\n`;
+        el.scrollTop = el.scrollHeight;
+      }
+      function setStatus(m) { $("status").textContent = m; }
+      function clean(v, fb = "") { return String(v || "").replace(/\s+/g, "").trim() || fb; }
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
-  function log(msg) {
-    const el = $("logs");
-    if (!el) return;
-    const t = new Date().toLocaleTimeString("ar-EG");
-    el.textContent += `[${t}] ${msg}\n`;
-    el.scrollTop = el.scrollHeight;
-  }
+      window.onerror = (msg, src, line) => {
+        setStatus(`خطأ: ${msg}`);
+        log(`JS Error (${line}): ${msg}`);
+      };
 
-  function setStatus(msg) {
-    const el = $("status");
-    if (el) el.textContent = msg;
-  }
+      function download(content, name, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
 
-  window.addEventListener("error", (ev) => {
-    setStatus(`خطأ في الصفحة: ${ev.message || "غير معروف"}`);
-    log(`Error: ${ev.message || "unknown"} @ ${ev.lineno || 0}`);
-  });
+      function exportPdf(title, text) {
+        const w = window.open("", "_blank");
+        if (!w) {
+          alert("اسمح بالنوافذ المنبثقة أو استخدم تحميل .md / بالصيغة.");
+          return;
+        }
+        w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.8;white-space:pre-wrap}</style></head><body><h2>${esc(title)}</h2>${esc(text)}<script>window.onload=()=>setTimeout(()=>window.print(),200)<\/script></body></html>`);
+        w.document.close();
+      }
 
-  window.addEventListener("unhandledrejection", (ev) => {
-    const msg = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || "Promise rejected");
-    setStatus(`خطأ غير متوقع: ${msg}`);
-    log(`Rejection: ${msg}`);
-  });
+      async function callOne(p, sys, user) {
+        try {
+          if (p.kind === "gemini") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(p.model)}:generateContent`;
+            const r = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": p.key },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: sys }] },
+                contents: [{ role: "user", parts: [{ text: user }] }],
+                generationConfig: { maxOutputTokens: 2048 }
+              })
+            });
+            const raw = await r.text();
+            if (!r.ok) return { ok: false, err: `gemini [${r.status}]: ${raw.slice(0, 140)}` };
+            const d = JSON.parse(raw);
+            return { ok: true, text: d.candidates?.[0]?.content?.parts?.map(x => x.text || "").join("") || "" };
+          }
+          const headers = { "Authorization": `Bearer ${p.key}`, "Content-Type": "application/json" };
+          if (p.name === "openrouter") {
+            headers["HTTP-Referer"] = location.origin;
+            headers["X-Title"] = "AI Relay";
+          }
+          const r = await fetch(p.url, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              model: p.model,
+              max_tokens: 2048,
+              messages: [{ role: "system", content: sys }, { role: "user", content: user }]
+            })
+          });
+          const raw = await r.text();
+          if (!r.ok) return { ok: false, err: `${p.name} [${r.status}]: ${raw.slice(0, 140)}` };
+          const d = JSON.parse(raw);
+          return { ok: true, text: d.choices?.[0]?.message?.content || "" };
+        } catch (e) {
+          return { ok: false, err: `${p.name} شبكة/CORS: ${e.message}` };
+        }
+      }
 
-  function clean(v, fallback = "") {
-    const s = String(v || "").replace(/\s+/g, "").trim();
-    return s || fallback;
-  }
+      $("runBtn").onclick = async () => {
+        const prompt = $("prompt").value.trim();
+        if (!prompt) return alert("اكتب الطلب أولًا.");
 
-  function safeName(name, fallback = "file") {
-    const n = String(name || "").replace(/[\\/:*?"<>|]+/g, "_").trim();
-    return n || fallback;
-  }
+        const providers = [
+          { name: "gemini", kind: "gemini", key: clean($("gemKey").value), model: clean($("gemModel").value, "gemini-2.5-flash") },
+          { name: "groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", key: clean($("groqKey").value), model: clean($("groqModel").value, "llama-3.1-8b-instant") },
+          { name: "openrouter", kind: "openai", url: "https://openrouter.ai/api/v1/chat/completions", key: clean($("orKey").value), model: clean($("orModel").value, "openrouter/free") }
+        ].filter(x => x.key);
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-    }[c]));
-  }
+        if (!providers.length) return alert("أدخل مفتاح API واحدًا على الأقل.");
 
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
+        if ($("saveKeys").checked) {
+          localStorage.setItem(KEY_STORE, JSON.stringify({
+            gemKey: providers.find(x => x.name === "gemini")?.key || "",
+            groqKey: providers.find(x => x.name === "groq")?.key || "",
+            orKey: providers.find(x => x.name === "openrouter")?.key || ""
+          }));
+        }
 
-  function exportPdfViaPrint(title, content) {
-    const win = window.open("", "_blank");
-    if (!win) {
-      alert("المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة أو اختر صيغة HTML/TXT/MD.");
-      return;
-    }
-    const html = `<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8" />
-  <title>${escapeHtml(title)}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px; color: #0f172a; line-height: 1.8; }
-    h1 { margin: 0 0 16px; padding-bottom: 10px; border-bottom: 2px solid #2563eb; font-size: 22px; }
-    pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 15px; }
-    @media print { body { padding: 12px; } }
-  </style>
-</head>
-<body>
-  <h1>${escapeHtml(title)}</h1>
-  <pre>${escapeHtml(content)}</pre>
-  <script>window.onload = function () { setTimeout(function () { window.print(); }, 250); };<\/script>
+        stopFlag = false;
+        lastText = "";
+        $("runBtn").disabled = true;
+        $("stopBtn").disabled = false;
+        $("preview").style.display = "none";
+
+        const fmt = $("fmt").value;
+        const rounds = Math.max(1, Math.min(6, Number($("rounds").value) || 2));
+        const sys = `أنت مساعد دقيق. أخرج النتيجة بالصيغة المطلوبة (${fmt}) بشكل واضح ومباشر دون حشو.`;
+
+        let pIdx = 0;
+        for (let r = 1; r <= rounds && !stopFlag; r++) {
+          let done = false;
+          for (let a = 0; a < providers.length; a++) {
+            const p = providers[pIdx++ % providers.length];
+            setStatus(`جولة ${r}/${rounds} عبر ${p.name}...`);
+            const res = await callOne(p, sys, lastText ? `${prompt}\n\nأكمل من هنا:\n${lastText.slice(-2000)}` : prompt);
+            if (res.ok && res.text.trim()) {
+              lastText = (lastText ? lastText + "\n\n" : "") + res.text.trim();
+              log(`جولة ${r} نجحت عبر ${p.name}`);
+              done = true;
+              break;
+            }
+            log(res.err || "فشل مزود");
+          }
+          if (!done) break;
+        }
+
+        $("runBtn").disabled = false;
+        $("stopBtn").disabled = true;
+
+        if (lastText) {
+          $("preview").textContent = lastText;
+          $("preview").style.display = "block";
+          $("pdfBtn").disabled = $("mdBtn").disabled = $("txtBtn").disabled = false;
+          setStatus("تم التنفيذ — اختر صيغة التصدير.");
+        } else {
+          setStatus("لم تنجح أي محاولة — راجع السجل.");
+        }
+      };
+
+      $("stopBtn").onclick = () => { stopFlag = true; };
+      $("pdfBtn").onclick = () => exportPdf($("fname").value || "result", lastText);
+      $("mdBtn").onclick = () => download(lastText, `${$("fname").value || "result"}.md`, "text/markdown;charset=utf-8");
+      $("txtBtn").onclick = () => {
+        const fmt = $("fmt").value === "pdf" ? "txt" : $("fmt").value;
+        download(lastText, `${$("fname").value || "result"}.${fmt}`, "text/plain;charset=utf-8");
+      };
+      $("clearBtn").onclick = () => {
+        localStorage.removeItem(KEY_STORE);
+        $("gemKey").value = $("groqKey").value = $("orKey").value = "";
+        setStatus("تم مسح المفاتيح.");
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY_STORE) || "null");
+        if (saved) {
+          $("saveKeys").checked = true;
+          $("gemKey").value = saved.gemKey || "";
+          $("groqKey").value = saved.groqKey || "";
+          $("orKey").value = saved.orKey || "";
+        }
+      } catch (_) {}
+
+      setStatus("السكربت نشط — جاهز.");
+    })();
+  </script>
 </body>
-</html>`;
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-  }
-
-  function exportFile(path, content, forcedFormat) {
-    const fmt = forcedFormat === "auto" ? (path.split(".").pop() || "txt").toLowerCase() : forcedFormat;
-    const stem = safeName(path.replace(/\.[^.]+$/, ""), "output");
-
-    if (fmt === "pdf") {
-      exportPdfViaPrint(stem, content);
-      return;
-    }
-
-    const mimeMap = {
-      md: "text/markdown;charset=utf-8",
-      txt: "text/plain;charset=utf-8",
-      html: "text/html;charset=utf-8",
-      json: "application/json;charset=utf-8",
-      csv: "text/csv;charset=utf-8",
-      svg: "image/svg+xml;charset=utf-8",
-      xml: "application/xml;charset=utf-8",
-      py: "text/x-python;charset=utf-8",
-      js: "application/javascript;charset=utf-8",
-      css: "text/css;charset=utf-8"
-    };
-    downloadBlob(new Blob([content], { type: mimeMap[fmt] || "text/plain;charset=utf-8" }), `${stem}.${fmt}`);
-  }
-
-  function loadSettings() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
-      if (d.saveKeys) {
-        $("saveKeys").checked = true;
-        $("gemKey").value = d.gemKey || "";
-        $("groqKey").value = d.groqKey || "";
-        $("orKey").value = d.orKey || "";
-      }
-      $("gemModel").value = clean(d.gemModel, "gemini-2.5-flash");
-      $("groqModel").value = clean(d.groqModel, "llama-3.1-8b-instant");
-      $("orModel").value = clean(d.orModel, "openrouter/free");
-      if (d.outputFormat) $("outputFormat").value = d.outputFormat;
-      if (d.baseName) $("baseName").value = d.baseName;
-    } catch (e) {
-      log(`تحذير التخزين: ${e.message}`);
-    }
-  }
-
-  function saveSettings() {
-    try {
-      const saveKeys = $("saveKeys").checked;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        saveKeys,
-        gemKey: saveKeys ? clean($("gemKey").value) : "",
-        groqKey: saveKeys ? clean($("groqKey").value) : "",
-        orKey: saveKeys ? clean($("orKey").value) : "",
-        gemModel: clean($("gemModel").value, "gemini-2.5-flash"),
-        groqModel: clean($("groqModel").value, "llama-3.1-8b-instant"),
-        orModel: clean($("orModel").value, "openrouter/free"),
-        outputFormat: $("outputFormat").value,
-        baseName: safeName($("baseName").value, "report")
-      }));
-    } catch (_) {}
-  }
-
-  function isQuota(status, text) {
-    return [402, 429, 503].includes(status) || /quota|rate limit|resource_exhausted|limit/i.test(text);
-  }
-
-  async function callGemini(key, model, sys, user) {
-    const models = [clean(model, "gemini-2.5-flash").replace(/^models\//, ""), "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-      .filter((v, i, a) => a.indexOf(v) === i);
-
-    let lastErr = "gemini: فشل";
-    let lastQuota = false;
-
-    for (const m of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: sys }] },
-          contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: 2048 }
-        })
-      });
-      const body = await res.text();
-      if (res.ok) {
-        const data = JSON.parse(body);
-        const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-        return { ok: true, text };
-      }
-      const html = /<html|<!doctype/i.test(body);
-      lastQuota = isQuota(res.status, body);
-      lastErr = `gemini (${m}) [${res.status}]: ${html ? "HTML Not Allowed (تحقق من VPN/DNS)" : body.slice(0, 180)}`;
-      if (lastQuota || res.status === 401 || res.status === 403) break;
-    }
-    return { ok: false, quota: lastQuota, err: lastErr };
-  }
-
-  async function callOpenAICompat(provider, sys, user) {
-    const headers = {
-      "Authorization": `Bearer ${provider.key}`,
-      "Content-Type": "application/json"
-    };
-    if (provider.name === "openrouter") {
-      headers["HTTP-Referer"] = window.location.origin;
-      headers["X-Title"] = "AI Relay";
-    }
-    const res = await fetch(provider.url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: provider.model,
-        temperature: 0.35,
-        max_tokens: 2048,
-        messages: [
-          { role: "system", content: sys },
-          { role: "user", content: user }
-        ]
-      })
-    });
-    const body = await res.text();
-    if (!res.ok) {
-      return { ok: false, quota: isQuota(res.status, body), err: `${provider.name} [${res.status}]: ${body.slice(0, 180)}` };
-    }
-    const data = JSON.parse(body);
-    return { ok: true, text: data.choices?.[0]?.message?.content || "" };
-  }
-
-  async function callProvider(p, sys, user) {
-    try {
-      if (p.kind === "gemini") return await callGemini(p.key, p.model, sys, user);
-      return await callOpenAICompat(p, sys, user);
-    } catch (e) {
-      return { ok: false, quota: false, err: `${p.name}: خطأ شبكة/CORS (${e.message})` };
-    }
-  }
-
-  function cleanOutputByFormat(text, fmt) {
-    let out = String(text || "").replaceAll(DONE_TOKEN, "").trim();
-    const isDoc = ["pdf", "txt", "csv"].includes(fmt);
-    if ($("stripFences").checked || isDoc) {
-      out = out.replace(/^```[a-zA-Z0-9_-]*\s*\n?/gm, "").replace(/\n?```$/gm, "").trim();
-    }
-    return out;
-  }
-
-  function getFormatInstruction(fmt) {
-    const map = {
-      pdf: "اكتب محتوى مستند منسق بعناوين وفقرات واضحة باللغة العربية، بدون أكواد برمجية أو علامات markdown زائدة.",
-      md: "اكتب مستند Markdown منسق بالعناوين والقوائم.",
-      txt: "اكتب نصًا عاديًا واضحًا ومباشرًا.",
-      html: "اكتب كود HTML5 كاملًا ومنسقًا.",
-      json: "أعد بيانات JSON صالحة فقط.",
-      csv: "أعد بيانات جدول CSV صالحة فقط.",
-      svg: "أعد كود SVG صالحًا فقط.",
-      xml: "أعد مستند XML صالحًا فقط.",
-      py: "اكتب كود Python نظيفًا.",
-      js: "اكتب كود JavaScript نظيفًا.",
-      css: "اكتب ملف CSS منسقًا.",
-      auto: "اكتب المحتوى الأنسب للملف المطلوب."
-    };
-    return map[fmt] || map.auto;
-  }
-
-  function renderFiles() {
-    const wrap = $("files");
-    wrap.innerHTML = "";
-    const entries = Object.entries(outputFiles);
-    const fmt = $("outputFormat").value;
-
-    for (const [path, content] of entries) {
-      const card = document.createElement("div");
-      card.className = "file";
-
-      const head = document.createElement("div");
-      head.className = "file-head";
-      head.innerHTML = `<span class="file-title">${escapeHtml(path)}</span>`;
-
-      const dlBtn = document.createElement("button");
-      dlBtn.type = "button";
-      dlBtn.className = "mini-btn";
-      dlBtn.textContent = fmt === "pdf" ? "حفظ PDF" : `تحميل (${fmt === "auto" ? (path.split(".").pop() || "txt") : fmt})`;
-      dlBtn.addEventListener("click", () => exportFile(path, content, fmt));
-      head.appendChild(dlBtn);
-      card.appendChild(head);
-
-      if (["pdf", "md", "txt", "csv"].includes(fmt)) {
-        const doc = document.createElement("div");
-        doc.className = "doc-preview";
-        doc.textContent = content;
-        card.appendChild(doc);
-      } else if (fmt === "html" || fmt === "svg") {
-        const frame = document.createElement("iframe");
-        frame.className = "html-frame";
-        frame.srcdoc = fmt === "svg" ? `<div style="display:flex;justify-content:center;padding:16px">${content}</div>` : content;
-        card.appendChild(frame);
-      } else {
-        const pre = document.createElement("pre");
-        pre.textContent = content;
-        card.appendChild(pre);
-      }
-      wrap.appendChild(card);
-    }
-
-    const hasFiles = entries.length > 0;
-    $("exportBtn").disabled = !hasFiles;
-    $("mdBtn").disabled = !hasFiles;
-    $("zipBtn").disabled = !hasFiles || typeof JSZip === "undefined";
-  }
-
-  function parsePlan(raw, maxFiles, fmt) {
-    const m = raw.replace(/```json|```/gi, "").match(/\[[\s\S]*\]/);
-    if (!m) return [];
-    try {
-      const arr = JSON.parse(m[0]);
-      const out = [];
-      const ext = fmt === "auto" ? "md" : fmt;
-      for (const item of arr) {
-        if (!item || !item.path) continue;
-        let path = String(item.path).replace(/^\/+|\.\./g, "").trim();
-        if (!path) continue;
-        if (fmt !== "auto") path = `${path.replace(/\.[^.]+$/, "")}.${ext}`;
-        out.push({ path, purpose: String(item.purpose || "تنفيذ الجزء").trim() });
-        if (out.length >= maxFiles) break;
-      }
-      return out;
-    } catch (_) {
-      return [];
-    }
-  }
-
-  async function runExecution() {
-    const prompt = $("prompt").value.trim();
-    if (!prompt) {
-      alert("اكتب طلبك أولًا.");
-      return;
-    }
-
-    const providers = [
-      { name: "gemini", kind: "gemini", key: clean($("gemKey").value), model: clean($("gemModel").value, "gemini-2.5-flash") },
-      { name: "groq", kind: "openai", url: "https://api.groq.com/openai/v1/chat/completions", key: clean($("groqKey").value), model: clean($("groqModel").value, "llama-3.1-8b-instant") },
-      { name: "openrouter", kind: "openai", url: "https://openrouter.ai/api/v1/chat/completions", key: clean($("orKey").value), model: clean($("orModel").value, "openrouter/free") }
-    ].filter((p) => p.key);
-
-    if (!providers.length) {
-      alert("أدخل مفتاح API واحدًا على الأقل.");
-      return;
-    }
-
-    saveSettings();
-    stopFlag = false;
-    outputFiles = {};
-    $("logs").textContent = "";
-    renderFiles();
-    $("runBtn").disabled = true;
-    $("stopBtn").disabled = false;
-    setStatus("بدء التنفيذ...");
-    log(`المزودون النشطون: ${providers.map((p) => p.name).join(", ")}`);
-
-    try {
-      const fmt = $("outputFormat").value;
-      const stem = safeName($("baseName").value, "report");
-      const dead = new Set();
-      let idx = 0;
-      const maxFiles = Math.max(1, Math.min(12, Number($("maxFiles").value) || 3));
-      const maxRounds = Math.max(1, Math.min(8, Number($("maxRounds").value) || 4));
-
-      let plan = [{ path: `${stem}.${fmt === "auto" ? "md" : fmt}`, purpose: "تن
-  
+</html>
