@@ -2,415 +2,321 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>MasterPro AI</title>
   <style>
     :root {
-      --bg: #090d16;
-      --sidebar: #0e1422;
-      --surface: #131b2e;
-      --surface-2: #1a243d;
-      --border: #26334d;
+      --bg: #070b14;
+      --panel: #0d1424;
+      --card: #121c33;
+      --card-2: #192644;
+      --line: #243456;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #10b981;
-      --danger: #ef4444;
-      --warn: #f59e0b;
+      --blue: #3b82f6;
+      --blue-2: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    .layout {
+    .shell {
       display: flex;
       height: 100dvh;
       overflow: hidden;
+      position: relative;
     }
     /* Sidebar */
     .sidebar {
-      width: 280px;
-      background: var(--sidebar);
-      border-left: 1px solid var(--border);
+      width: 270px;
+      background: var(--panel);
+      border-left: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      padding: 14px;
+      padding: 12px;
       gap: 10px;
-      transition: transform 0.25s ease;
-      z-index: 30;
+      z-index: 40;
     }
-    .brand {
+    .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
     }
-    .brand-title {
-      font-size: 1.15rem;
+    .brand {
       font-weight: 800;
-      background: linear-gradient(135deg, #60a5fa, #34d399);
+      font-size: 1.1rem;
+      background: linear-gradient(120deg, #60a5fa, #34d399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-family: inherit;
-    }
-    .new-chat-btn:hover { border-color: var(--primary); }
-    .history-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .history-list {
+    .history {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .hist-item {
+    .hist-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      width: 100%;
       padding: 9px 10px;
-      border-radius: 9px;
-      background: transparent;
+      border-radius: 10px;
       border: 1px solid transparent;
+      background: transparent;
       color: var(--text);
       cursor: pointer;
+      font-family: inherit;
       font-size: 0.86rem;
       text-align: right;
     }
-    .hist-item:hover { background: var(--surface); }
-    .hist-item.active {
-      background: var(--surface-2);
-      border-color: var(--primary);
+    .hist-btn.active {
+      background: var(--card-2);
+      border-color: var(--blue);
     }
-    .hist-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
+    .hist-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .hist-del {
       background: none;
       border: 0;
       color: var(--muted);
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 6px;
       font-size: 0.85rem;
+      padding: 2px 5px;
     }
-    .hist-del:hover { color: var(--danger); background: rgba(239,68,68,0.12); }
+    .hist-del:hover { color: var(--red); }
 
-    /* Main area */
+    /* Main */
     .main {
       flex: 1;
       display: flex;
       flex-direction: column;
       min-width: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #111d38 0%, var(--bg) 55%);
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
-      background: var(--sidebar);
-      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      background: rgba(13, 20, 36, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
-    .top-left, .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .icon-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
       color: var(--text);
-      font-size: 0.84rem;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      font-family: inherit;
     }
-    .icon-btn:hover { border-color: var(--primary); }
-    .icon-btn.accent { background: rgba(16,185,129,0.15); border-color: var(--accent); color: #6ee7b7; }
-    .status-pill {
-      font-size: 0.78rem;
+    .btn:hover { border-color: var(--blue); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.primary:hover { background: var(--blue-2); }
+    .btn.green { background: rgba(16,185,129,0.16); border-color: var(--green); color: #6ee7b7; }
+    .btn.amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pill {
+      font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: #cbd5e1;
     }
 
-    /* Settings Drawer */
-    .settings-panel {
+    /* Keys drawer */
+    .drawer {
       display: none;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px;
+      padding: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      max-height: 45dvh;
+      overflow-y: auto;
     }
-    .settings-panel.open { display: block; }
+    .drawer.open { display: block; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 10px;
     }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: 9px;
+      border: 1px solid var(--line);
       background: var(--bg);
       color: var(--text);
       font-family: inherit;
       font-size: 0.9rem;
+      padding: 9px 10px;
     }
-    .settings-actions {
+    .drawer-foot {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
       margin-top: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
-    .settings-actions label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text); cursor: pointer; }
-    .settings-actions input[type="checkbox"] { width: auto; }
+    .drawer-foot label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text); cursor: pointer; }
+    .drawer-foot input[type="checkbox"] { width: auto; }
 
-    /* Chat Messages */
-    .chat-box {
+    /* Chat */
+    .chat {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 14px;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .welcome {
+    .empty {
       margin: auto;
-      text-align: center;
       max-width: 520px;
-      padding: 20px;
+      text-align: center;
+      padding: 24px 16px;
+      background: rgba(18, 28, 51, 0.65);
+      border: 1px solid var(--line);
+      border-radius: 18px;
     }
-    .welcome h2 {
+    .empty h2 {
       margin: 0 0 8px;
-      font-size: 1.5rem;
-      background: linear-gradient(135deg, #60a5fa, #34d399);
+      font-size: 1.4rem;
+      background: linear-gradient(120deg, #60a5fa, #34d399);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .welcome p { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
+    .empty p { margin: 0; color: var(--muted); font-size: 0.9rem; }
     .msg {
-      max-width: 840px;
+      max-width: 820px;
       width: 100%;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .msg-role {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .msg.user .msg-role { color: #93c5fd; }
-    .msg.ai .msg-role { color: #6ee7b7; }
+    .role { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .msg.user .role { color: #93c5fd; }
+    .msg.ai .role { color: #6ee7b7; }
     .bubble {
       padding: 13px 15px;
       border-radius: 14px;
-      line-height: 1.7;
-      font-size: 0.94rem;
+      border: 1px solid var(--line);
+      line-height: 1.72;
+      font-size: 0.93rem;
       white-space: pre-wrap;
       word-break: break-word;
-      border: 1px solid var(--border);
     }
-    .msg.user .bubble {
-      background: #172554;
-      border-color: #1d4ed8;
-    }
-    .msg.ai .bubble {
-      background: var(--surface);
-    }
-    .attach-tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      background: rgba(59,130,246,0.16);
-      border: 1px solid rgba(59,130,246,0.4);
-      color: #bfdbfe;
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
-    .msg-tools {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .mini-btn {
-      padding: 5px 9px;
-      font-size: 0.76rem;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .mini-btn:hover { border-color: var(--primary); }
-
-    /* Composer */
-    .composer-wrap {
-      padding: 10px 14px 14px;
-      background: var(--sidebar);
-      border-top: 1px solid var(--border);
-    }
-    .composer {
-      max-width: 840px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-    }
-    .attached-bar {
-      display: none;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .attached-bar.has-files { display: flex; }
-    .file-chip {
+    .msg.user .bubble { background: #16254d; border-color: #2563eb; }
+    .msg.ai .bubble { background: var(--card); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--primary);
-      color: #dbeafe;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      background: var(--card-2);
+      border: 1px solid var(--blue);
+      color: #dbeafe;
+      font-size: 0.78rem;
     }
-    .file-chip button {
+    .chip button {
       background: none;
       border: 0;
       color: #fca5a5;
       cursor: pointer;
       font-weight: 700;
-      padding: 0 2px;
+      padding: 0;
+    }
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Logs */
+    .logs {
+      display: none;
+      background: #04070e;
+      border-top: 1px solid var(--line);
+      padding: 10px 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .logs.open { display: block; }
+
+    /* Composer */
+    .composer-area {
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+    }
+    .composer {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .composer textarea {
       border: 0;
       background: transparent;
       resize: none;
-      padding: 4px 6px;
       outline: none;
-      min-height: 54px;
-      max-height: 180px;
+      min-height: 46px;
+      max-height: 150px;
+      padding: 2px 4px;
     }
-    .composer-footer {
+    .composer-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
+      flex-wrap: wrap;
       padding-top: 8px;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
     }
-    .composer-left, .composer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .format-select {
-      width: auto;
-      padding: 6px 9px;
-      font-size: 0.82rem;
-    }
-    .send-btn {
-      padding: 8px 16px;
-      border-radius: 9px;
-      border: 0;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .send-btn:hover { background: var(--primary-hover); }
-    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .stop-btn {
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 0;
-      background: var(--warn);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      font-family: inherit;
-    }
+    .fmt-select { width: auto; padding: 6px 8px; font-size: 0.8rem; }
 
-    /* Logs Modal */
-    .logs-drawer {
-      display: none;
-      background: #050811;
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      max-height: 160px;
-      overflow-y: auto;
-      font-size: 0.78rem;
-      color: var(--muted);
-      white-space: pre-wrap;
-    }
-    .logs-drawer.open { display: block; }
-
-    /* Mobile Sidebar */
+    /* Backdrop for mobile */
     .backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 20;
+      background: rgba(0,0,0,0.6);
+      z-index: 30;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 800px) {
       .sidebar {
         position: fixed;
         top: 0;
         bottom: 0;
         right: 0;
         transform: translateX(100%);
+        transition: transform 0.22s ease;
       }
       .sidebar.open { transform: translateX(0); }
       .backdrop.open { display: block; }
@@ -419,93 +325,85 @@
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>
-
-  <div class="layout">
-    <!-- Sidebar -->
+  <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <span class="brand-title">MasterPro AI</span>
-        <button class="icon-btn" id="closeSidebarBtn" type="button" style="padding:4px 8px">✕</button>
+      <div class="brand-row">
+        <span class="brand">MasterPro AI</span>
+        <button class="btn" id="closeSideBtn" type="button">✕</button>
       </div>
-      <button class="new-chat-btn" id="newChatBtn" type="button">+ محادثة جديدة</button>
-      <div class="history-label">سجل المحادثات</div>
-      <div class="history-list" id="historyList"></div>
-      <button class="icon-btn" id="clearAllChatsBtn" type="button" style="width:100%;color:#fca5a5">مسح كل المحادثات</button>
+      <button class="btn primary" id="newChatBtn" type="button">+ محادثة جديدة</button>
+      <div style="font-size:0.78rem;color:var(--muted)">سجل المحادثات</div>
+      <div class="history" id="historyList"></div>
+      <button class="btn" id="clearChatsBtn" type="button" style="color:#fca5a5">مسح كل المحادثات</button>
     </aside>
 
-    <!-- Main -->
     <section class="main">
       <header class="topbar">
-        <div class="top-left">
-          <button class="icon-btn" id="menuBtn" type="button">☰ السجل</button>
-          <strong style="font-size:0.95rem">MasterPro AI</strong>
-          <span class="status-pill" id="statusPill">جاري التهيئة...</span>
+        <div class="group">
+          <button class="btn" id="menuBtn" type="button">☰ السجل</button>
+          <strong>MasterPro AI</strong>
+          <span class="pill" id="statusPill">جاهز</span>
         </div>
-        <div class="top-right">
-          <button class="icon-btn accent" id="dlChatMdBtn" type="button">تنزيل المحادثة (.md)</button>
-          <button class="icon-btn" id="dlChatPdfBtn" type="button">حفظ المحادثة PDF</button>
-          <button class="icon-btn" id="toggleLogsBtn" type="button">السجل التقني</button>
-          <button class="icon-btn" id="toggleSettingsBtn" type="button">⚙ المفاتيح</button>
+        <div class="group">
+          <button class="btn green" id="dlMdBtn" type="button">تنزيل .md</button>
+          <button class="btn" id="dlPdfBtn" type="button">حفظ PDF</button>
+          <button class="btn" id="logsBtn" type="button">السجل</button>
+          <button class="btn" id="keysBtn" type="button">⚙ المفاتيح</button>
         </div>
       </header>
 
-      <!-- API Keys Drawer -->
-      <div class="settings-panel open" id="settingsPanel">
+      <div class="drawer" id="keysDrawer">
         <div class="grid">
           <div>
             <label for="gemKey">GEMINI_API_KEY</label>
             <input id="gemKey" type="password" placeholder="AIza..." />
-            <input id="gemModel" type="text" value="gemini-3.8-flash" style="margin-top:5px" />
+            <input id="gemModel" type="text" value="gemini-3.8-flash" style="margin-top:6px" />
           </div>
           <div>
             <label for="groqKey">GROQ_API_KEY</label>
             <input id="groqKey" type="password" placeholder="gsk_..." />
-            <input id="groqModel" type="text" value="llama-3.1-8b-instant" style="margin-top:5px" />
+            <input id="groqModel" type="text" value="llama-3.1-8b-instant" style="margin-top:6px" />
           </div>
           <div>
             <label for="orKey">OPENROUTER_API_KEY</label>
             <input id="orKey" type="password" placeholder="sk-or-..." />
-            <input id="orModel" type="text" value="openrouter/free" style="margin-top:5px" />
+            <input id="orModel" type="text" value="openrouter/free" style="margin-top:6px" />
           </div>
         </div>
-        <div class="settings-actions">
-          <label><input id="saveKeys" type="checkbox" checked /> حفظ المفاتيح محليًا في المتصفح</label>
-          <label>جولات الإكمال: <input id="rounds" type="number" min="1" max="5" value="2" style="width:64px;padding:5px" /></label>
-          <button class="icon-btn" id="saveKeysBtn" type="button">حفظ الإعدادات</button>
-          <button class="icon-btn" id="wipeKeysBtn" type="button" style="color:#fca5a5">مسح المفاتيح</button>
+        <div class="drawer-foot">
+          <label><input id="saveKeys" type="checkbox" checked /> حفظ المفاتيح محليًا</label>
+          <label>جولات: <input id="rounds" type="number" min="1" max="5" value="2" style="width:62px;padding:5px" /></label>
+          <button class="btn primary" id="saveKeysBtn" type="button">حفظ وإغلاق</button>
+          <button class="btn" id="wipeKeysBtn" type="button" style="color:#fca5a5">مسح المفاتيح</button>
         </div>
       </div>
 
-      <!-- Chat Box -->
-      <div class="chat-box" id="chatBox"></div>
+      <div class="chat" id="chatBox"></div>
+      <div class="logs" id="logsBox"></div>
 
-      <!-- Technical Logs -->
-      <div class="logs-drawer" id="logsDrawer"></div>
-
-      <!-- Composer -->
-      <div class="composer-wrap">
+      <div class="composer-area">
         <div class="composer">
-          <div class="attached-bar" id="attachedBar"></div>
-          <textarea id="promptInput" rows="2" placeholder="اسأل MasterPro AI أي شيء أو ارفع ملفًا لتحليله..."></textarea>
-          <div class="composer-footer">
-            <div class="composer-left">
-              <input type="file" id="fileInput" multiple style="display:none" />
-              <button class="icon-btn" id="attachBtn" type="button">📎 إرفاق ملفات</button>
-              <select class="format-select" id="outputFormat" title="صيغة الإخراج المطلوبة">
-                <option value="auto">الرد: تلقائي</option>
-                <option value="pdf">صيغة: PDF</option>
-                <option value="md">صيغة: Markdown (.md)</option>
-                <option value="txt">صيغة: نص عادي (.txt)</option>
-                <option value="html">صيغة: HTML (.html)</option>
-                <option value="json">صيغة: JSON (.json)</option>
-                <option value="csv">صيغة: CSV (.csv)</option>
-                <option value="py">صيغة: Python (.py)</option>
-                <option value="js">صيغة: JavaScript (.js)</option>
+          <div class="chips" id="filesChips" style="display:none"></div>
+          <textarea id="prompt" rows="2" placeholder="اكتب رسالتك هنا أو أرفق ملفًا..."></textarea>
+          <div class="composer-bar">
+            <div class="group">
+              <input id="filePicker" type="file" multiple style="display:none" />
+              <button class="btn" id="attachBtn" type="button">📎 إرفاق</button>
+              <select class="fmt-select" id="fmtSelect">
+                <option value="auto">تلقائي</option>
+                <option value="pdf">PDF</option>
+                <option value="md">Markdown</option>
+                <option value="txt">TXT</option>
+                <option value="html">HTML</option>
+                <option value="json">JSON</option>
+                <option value="csv">CSV</option>
+                <option value="py">Python</option>
+                <option value="js">JavaScript</option>
               </select>
             </div>
-            <div class="composer-right">
-              <button class="stop-btn" id="stopBtn" type="button">إيقاف</button>
-              <button class="send-btn" id="sendBtn" type="button">إرسال ➤</button>
+            <div class="group">
+              <button class="btn amber" id="stopBtn" type="button" style="display:none">إيقاف</button>
+              <button class="btn primary" id="sendBtn" type="button">إرسال ➤</button>
             </div>
           </div>
         </div>
@@ -515,110 +413,77 @@
 
   <script>
     (function () {
-      const SETTINGS_KEY = "masterpro_ai_settings_v1";
-      const CHATS_KEY = "masterpro_ai_chats_v1";
-      const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
+      const S_KEY = "masterpro_settings_v2";
+      const C_KEY = "masterpro_chats_v2";
+      const GEMINI_PRIMARY = "gemini-3.8-flash";
+      const GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
       const $ = (id) => document.getElementById(id);
-
       let chats = [];
-      let activeChatId = null;
-      let attachedFiles = [];
-      let stopFlag = false;
+      let activeId = null;
+      let filesQueue = [];
+      let stopNow = false;
 
-      function setStatus(txt) {
-        $("statusPill").textContent = txt;
+      function setStatus(t) { $("statusPill").textContent = t; }
+      function log(t) {
+        const b = $("logsBox");
+        b.textContent += `[${new Date().toLocaleTimeString("ar-EG")}] ${t}\n`;
+        b.scrollTop = b.scrollHeight;
       }
+      window.addEventListener("error", (e) => {
+        setStatus("خطأ في الصفحة");
+        log("Error: " + (e.message || "unknown"));
+      });
 
-      function log(msg) {
-        const box = $("logsDrawer");
-        const t = new Date().toLocaleTimeString("ar-EG");
-        box.textContent += `[${t}] ${msg}\n`;
-        box.scrollTop = box.scrollHeight;
-      }
+      const clean = (v, fb = "") => String(v || "").replace(/\s+/g, "").trim() || fb;
+      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
-      window.onerror = (msg, src, line) => {
-        setStatus(`خطأ: ${msg}`);
-        log(`JS Error (${line}): ${msg}`);
-      };
-
-      function clean(v, fb = "") {
-        return String(v || "").replace(/\s+/g, "").trim() || fb;
-      }
-
-      function esc(s) {
-        return String(s).replace(/[&<>"']/g, (c) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-        }[c]));
-      }
-
-      function downloadFile(content, filename, mime) {
+      function download(content, name, mime) {
         const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = filename;
+        a.download = name;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
       }
 
-      function printAsPdf(title, content) {
+      function printPdf(title, content) {
         const w = window.open("", "_blank");
-        if (!w) {
-          alert("المتصفح منع النافذة المنبثقة. اسمح بالنوافذ المنبثقة لحفظ PDF أو حمّل الملف بصيغة MD/TXT.");
-          return;
-        }
-        w.document.write(`<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8" />
-  <title>${esc(title)}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; padding: 30px; color: #0f172a; line-height: 1.8; }
-    h1 { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid #2563eb; font-size: 20px; }
-    pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; }
-  </style>
-</head>
-<body>
-  <h1>${esc(title)}</h1>
-  <pre>${esc(content)}</pre>
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
-</body>
-</html>`);
+        if (!w) return alert("اسمح بالنوافذ المنبثقة لحفظ PDF أو استخدم تنزيل .md");
+        w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.8;white-space:pre-wrap}</style></head><body><h2>${esc(title)}</h2>${esc(content)}<script>window.onload=()=>setTimeout(()=>window.print(),200)<\/script></body></html>`);
         w.document.close();
       }
 
-      /* Settings */
       function loadSettings() {
         try {
-          const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
-          if (!s) return;
-          $("saveKeys").checked = !!s.saveKeys;
-          if (s.saveKeys) {
-            $("gemKey").value = s.gemKey || "";
-            $("groqKey").value = s.groqKey || "";
-            $("orKey").value = s.orKey || "";
-            if (s.gemKey || s.groqKey || s.orKey) {
-              $("settingsPanel").classList.remove("open");
-            }
+          const d = JSON.parse(localStorage.getItem(S_KEY) || "null");
+          if (!d) return;
+          $("saveKeys").checked = !!d.saveKeys;
+          if (d.saveKeys) {
+            $("gemKey").value = d.gemKey || "";
+            $("groqKey").value = d.groqKey || "";
+            $("orKey").value = d.orKey || "";
+            if (d.gemKey || d.groqKey || d.orKey) $("keysDrawer").classList.remove("open");
           }
-          $("gemModel").value = clean(s.gemModel, GEMINI_DEFAULT_MODEL);
-          $("groqModel").value = clean(s.groqModel, "llama-3.1-8b-instant");
-          $("orModel").value = clean(s.orModel, "openrouter/free");
-          if (s.rounds) $("rounds").value = s.rounds;
+          $("gemModel").value = clean(d.gemModel, GEMINI_PRIMARY);
+          $("groqModel").value = clean(d.groqModel, "llama-3.1-8b-instant");
+          $("orModel").value = clean(d.orModel, "openrouter/free");
+          if (d.rounds) $("rounds").value = d.rounds;
         } catch (_) {}
       }
 
       function saveSettings() {
         try {
           const save = $("saveKeys").checked;
-          localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          localStorage.setItem(S_KEY, JSON.stringify({
             saveKeys: save,
             gemKey: save ? clean($("gemKey").value) : "",
             groqKey: save ? clean($("groqKey").value) : "",
             orKey: save ? clean($("orKey").value) : "",
-            gemModel: clean($("gemModel").value, GEMINI_DEFAULT_MODEL),
+            gemModel: clean($("gemModel").value, GEMINI_PRIMARY),
             groqModel: clean($("groqModel").value, "llama-3.1-8b-instant"),
             orModel: clean($("orModel").value, "openrouter/free"),
             rounds: Number($("rounds").value) || 2
@@ -626,43 +491,98 @@
         } catch (_) {}
       }
 
-      /* Chats Persistence */
-      function loadChats() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(CHATS_KEY) || "[]");
-          if (Array.isArray(raw) && raw.length) {
-            chats = raw;
-            activeChatId = chats[0].id;
-            return;
-          }
-        } catch (_) {}
-        createNewChat(false);
+      function newChat(render = true) {
+        const id = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        chats.unshift({ id, title: "محادثة جديدة", messages: [] });
+        activeId = id;
+        saveChats();
+        if (render) { renderHistory(); renderChat(); }
       }
 
-      function persistChats() {
-        try {
-          localStorage.setItem(CHATS_KEY, JSON.stringify(chats.slice(0, 30)));
-        } catch (_) {}
+      function saveChats() {
+        try { localStorage.setItem(C_KEY, JSON.stringify(chats.slice(0, 30))); } catch (_) {}
       }
 
-      function getActiveChat() {
-        return chats.find((c) => c.id === activeChatId) || chats[0];
-      }
-
-      function createNewChat(render = true) {
-        const id = "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        chats.unshift({ id, title: "محادثة جديدة", createdAt: Date.now(), messages: [] });
-        activeChatId = id;
-        persistChats();
-        if (render) {
-          renderHistory();
-          renderMessages();
-        }
+      function currentChat() {
+        return chats.find((c) => c.id === activeId) || chats[0];
       }
 
       function renderHistory() {
-        const list = $("historyList");
-        list.innerHTML = "";
-        for (const c of chats) {
-          const item = document.createElement("div");
-          item.className = "hist-item" + (c.id === activeChatId ? " active" : 
+        const box = $("historyList");
+        box.innerHTML = "";
+        chats.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hist-btn" + (c.id === activeId ? " active" : "");
+          const title = document.createElement("span");
+          title.className = "hist-title";
+          title.textContent = c.title || "محادثة";
+          const del = document.createElement("span");
+          del.className = "hist-del";
+          del.textContent = "🗑";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            chats = chats.filter((x) => x.id !== c.id);
+            if (!chats.length) newChat(false);
+            else if (activeId === c.id) activeId = chats[0].id;
+            saveChats();
+            renderHistory();
+            renderChat();
+          };
+          btn.append(title, del);
+          btn.onclick = () => { activeId = c.id; renderHistory(); renderChat(); closeSide(); };
+          box.appendChild(btn);
+        });
+      }
+
+      function renderChat() {
+        const box = $("chatBox");
+        const c = currentChat();
+        if (!c || !c.messages.length) {
+          box.innerHTML = `<div class="empty"><h2>MasterPro AI</h2><p>أدخل مفتاح API واحدًا على الأقل من زر «المفاتيح»، ثم ابدأ الدردشة أو أرفق ملفًا.</p></div>`;
+          return;
+        }
+        box.innerHTML = "";
+        c.messages.forEach((m) => {
+          const wrap = document.createElement("div");
+          wrap.className = "msg " + m.role;
+          const role = document.createElement("div");
+          role.className = "role";
+          role.textContent = m.role === "user" ? "أنت" : `MasterPro AI ${m.provider ? `(${m.provider})` : ""}`;
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          if (m.files && m.files.length) {
+            const chips = document.createElement("div");
+            chips.className = "chips";
+            chips.innerHTML = m.files.map((f) => `<span class="chip">📄 ${esc(f)}</span>`).join("");
+            bubble.appendChild(chips);
+          }
+          const txt = document.createElement("div");
+          txt.textContent = m.content;
+          bubble.appendChild(txt);
+          wrap.append(role, bubble);
+
+          if (m.role === "ai" && m.content) {
+            const act = document.createElement("div");
+            act.className = "msg-actions";
+            const copy = document.createElement("button");
+            copy.type = "button"; copy.className = "btn"; copy.textContent = "نسخ";
+            copy.onclick = () => { navigator.clipboard?.writeText(m.content); setStatus("تم النسخ"); };
+            const pdf = document.createElement("button");
+            pdf.type = "button"; pdf.className = "btn"; pdf.textContent = "PDF";
+            pdf.onclick = () => printPdf(c.title, m.content);
+            const ext = m.format && !["auto", "pdf"].includes(m.format) ? m.format : "md";
+            const dl = document.createElement("button");
+            dl.type = "button"; dl.className = "btn green"; dl.textContent = `.${ext}`;
+            dl.onclick = () => download(m.content, `masterpro_${Date.now()}.${ext}`);
+            act.append(copy, pdf, dl);
+            wrap.appendChild(act);
+          }
+          box.appendChild(wrap);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderChips() {
+        const el = $("filesChips");
+        if (!filesQueue.length) { el.style.displ
